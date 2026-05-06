@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Website</title>
+</head>
+<body>
+
+<h1>My Website</h1>
+
+<script>
+  import { useState, useMemo } from "react";
+
+const CATEGORIES = [
+  "All", "Retail", "Food & Drink", "Health & Beauty", "Trades & Construction",
+  "Creative & Marketing", "Tech & IT", "Logistics & Delivery",
+  "Wholesale & Supply", "Finance & Legal", "Events & Entertainment", "Other"
+];
+
+const LOCATIONS = [
+  "All", "London", "Manchester", "Birmingham", "Leeds", "Glasgow",
+  "Bristol", "Liverpool", "Edinburgh", "Cardiff", "Sheffield"
+];
+
+const SAMPLE_BUSINESSES = [
+  {
+    id: 1, name: "Brick & Bloom Florists", category: "Retail",
+    location: "London", description: "Independent florist specialising in seasonal arrangements and event floristry. Open to working with local event planners, venues, and wedding coordinators.",
+    contact: "hello@brickandbloom.co.uk", phone: "07712 334 891",
+    offer: "Fresh flowers, bespoke arrangements, wholesale bunches",
+    need: "Event planners, wedding venues, photographers",
+    collab: "Wedding packages, corporate gifting, pop-up stalls"
+  },
+  {
+    id: 2, name: "Volta Print Studio", category: "Creative & Marketing",
+    location: "Manchester", description: "Small-batch print studio doing everything from business cards to large format signage. We love collaborating with local makers and retailers.",
+    contact: "studio@voltaprint.co.uk", phone: "07834 221 009",
+    offer: "Print design, signage, branded packaging, labels",
+    need: "Local retailers, craft sellers, food producers",
+    collab: "Branded packaging design, pop-up signage, product labelling"
+  },
+  {
+    id: 3, name: "Apex Electrical Solutions", category: "Trades & Construction",
+    location: "Birmingham", description: "Certified electricians covering commercial and light industrial. Looking to partner with builders and property managers for ongoing contracts.",
+    contact: "info@apexelectrical.co.uk", phone: "07901 556 782",
+    offer: "Commercial electrical installation, rewiring, PAT testing",
+    need: "Property developers, builders, estate agents",
+    collab: "Subcontracting, maintenance contracts, new builds"
+  },
+  {
+    id: 4, name: "The Cold Brew Co.", category: "Food & Drink",
+    location: "Bristol", description: "We craft small-batch cold brew coffee and sell wholesale to cafés and offices. Always on the lookout for local stockists.",
+    contact: "trade@coldbrew.co.uk", phone: "07789 445 310",
+    offer: "Wholesale cold brew, custom blends, tasting events",
+    need: "Cafés, coworking spaces, delis, office managers",
+    collab: "Stockist partnerships, branded collaborations, events"
+  },
+  {
+    id: 5, name: "NorthStar Logistics", category: "Logistics & Delivery",
+    location: "Leeds", description: "Same-day and next-day delivery for small businesses in the Leeds area. Affordable rates, reliable drivers.",
+    contact: "ops@northstarlogistics.co.uk", phone: "07623 887 001",
+    offer: "Same-day delivery, regular scheduled runs, returns handling",
+    need: "E-commerce sellers, local retailers, warehouses",
+    collab: "Courier partnerships, fulfilment support"
+  },
+  {
+    id: 6, name: "Pixel & Grain Photography", category: "Creative & Marketing",
+    location: "Edinburgh", description: "Commercial photography for small businesses — product shots, headshots, events. Open to trade deals and package swaps.",
+    contact: "hello@pixelandgrain.co.uk", phone: "07451 220 876",
+    offer: "Product photography, brand shoots, event coverage",
+    need: "Retailers, food brands, interior designers",
+    collab: "Trade swaps, content packages, brand partnerships"
+  },
+  {
+    id: 7, name: "GreenRoot Urban Farm", category: "Wholesale & Supply",
+    location: "London", description: "Urban farm supplying restaurants and food businesses with seasonal vegetables and herbs. Looking for regular B2B buyers.",
+    contact: "supply@greenroot.farm", phone: "07312 009 443",
+    offer: "Weekly veg boxes, restaurant supply, herb bundles",
+    need: "Restaurants, delis, caterers, meal kit companies",
+    collab: "Weekly supply contracts, menu collaboration, farm events"
+  },
+  {
+    id: 8, name: "Harlow & Co Accountants", category: "Finance & Legal",
+    location: "Liverpool", description: "Small business accountants focused on sole traders, limited companies, and startups. Friendly, jargon-free advice.",
+    contact: "hello@harlowco.co.uk", phone: "07534 771 224",
+    offer: "Bookkeeping, tax returns, business registration, payroll",
+    need: "Startups, retailers, freelancers",
+    collab: "Referral partnerships, bundle services with business advisors"
+  }
+];
+
+const categoryColors = {
+  "Retail": "#F97316", "Food & Drink": "#22C55E", "Health & Beauty": "#EC4899",
+  "Trades & Construction": "#EAB308", "Creative & Marketing": "#8B5CF6",
+  "Tech & IT": "#06B6D4", "Logistics & Delivery": "#3B82F6",
+  "Wholesale & Supply": "#10B981", "Finance & Legal": "#6366F1",
+  "Events & Entertainment": "#F43F5E", "Other": "#94A3B8"
+};
+
+const styles = `
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { background: #0C0C0F; }
+
+  .app {
+    min-height: 100vh;
+    background: #0C0C0F;
+    color: #E8E6E0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .header {
+    padding: 32px 40px 0;
+    border-bottom: 1px solid #1E1E26;
+    background: #0C0C0F;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #E8E6E0;
+  }
+
+  .logo span {
+    color: #C8F135;
+  }
+
+  .add-btn {
+    background: #C8F135;
+    color: #0C0C0F;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    letter-spacing: 0.2px;
+  }
+
+  .add-btn:hover { transform: scale(1.04); background: #d4ff3d; }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: #16161C;
+    border: 1px solid #2A2A36;
+    border-radius: 12px;
+    padding: 0 16px;
+    margin-bottom: 20px;
+    gap: 10px;
+  }
+
+  .search-bar input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: #E8E6E0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 14px 0;
+  }
+
+  .search-bar input::placeholder { color: #5A5A72; }
+
+  .search-icon { color: #5A5A72; font-size: 16px; }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 20px;
+    scrollbar-width: none;
+  }
+
+  .filters::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    white-space: nowrap;
+    padding: 7px 16px;
+    border-radius: 100px;
+    border: 1px solid #2A2A36;
+    background: transparent;
+    color: #9090A8;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-chip:hover { border-color: #C8F135; color: #C8F135; }
+  .filter-chip.active { background: #C8F135; border-color: #C8F135; color: #0C0C0F; font-weight: 500; }
+
+  .location-select {
+    background: #16161C;
+    border: 1px solid #2A2A36;
+    border-radius: 100px;
+    color: #9090A8;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    outline: none;
+    white-space: nowrap;
+  }
+
+  .location-select option { background: #16161C; }
+
+  .main { padding: 32px 40px; }
+
+  .results-count {
+    font-size: 13px;
+    color: #5A5A72;
+    margin-bottom: 24px;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .results-count span { color: #C8F135; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: #13131A;
+    border: 1px solid #1E1E28;
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover { border-color: #2E2E3E; transform: translateY(-2px); }
+  .card:hover::before { opacity: 1; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #E8E6E0;
+    line-height: 1.3;
+  }
+
+  .category-badge {
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--badge-bg);
+    color: var(--badge-color);
+    border: 1px solid var(--badge-border);
+    flex-shrink: 0;
+  }
+
+  .location-tag {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #5A5A72;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .card-desc {
+    font-size: 13.5px;
+    color: #7A7A94;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-collab {
+    background: #0C0C0F;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #9090A8;
+    line-height: 1.5;
+  }
+
+  .card-collab strong {
+    color: #C8F135;
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  /* Modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal {
+    background: #13131A;
+    border: 1px solid #2A2A36;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 36px;
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: #2A2A36 transparent;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: #1E1E28;
+    border: none;
+    color: #9090A8;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .modal-close:hover { background: #2A2A36; }
+
+  .modal-accent { height: 3px; border-radius: 100px; margin-bottom: 28px; }
+
+  .modal-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .modal-location {
+    color: #5A5A72;
+    font-size: 14px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .modal-desc {
+    color: #9090A8;
+    line-height: 1.7;
+    font-size: 14.5px;
+    margin-bottom: 24px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .info-box {
+    background: #0C0C0F;
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .info-label {
+    color: #C8F135;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .info-value {
+    color: #B0B0C8;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .contact-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .contact-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #2A2A36;
+    background: #0C0C0F;
+    color: #B0B0C8;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .contact-btn:hover { border-color: #C8F135; color: #C8F135; }
+
+  /* Add Business Form */
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 24px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #9090A8;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 7px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: #0C0C0F;
+    border: 1px solid #2A2A36;
+    border-radius: 10px;
+    color: #E8E6E0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: #C8F135;
+  }
+
+  .form-textarea { resize: vertical; min-height: 90px; }
+  .form-select option { background: #13131A; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .submit-btn {
+    width: 100%;
+    background: #C8F135;
+    color: #0C0C0F;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s, transform 0.15s;
+  }
+
+  .submit-btn:hover { background: #d4ff3d; transform: scale(1.01); }
+
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: #5A5A72;
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty h3 { font-family: 'Syne', sans-serif; color: #9090A8; margin-bottom: 8px; }
+
+  @media (max-width: 640px) {
+    .header { padding: 20px 20px 0; }
+    .main { padding: 24px 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .filters { gap: 6px; }
+  }
+`;
+
+function getBadgeStyle(category) {
+  const color = categoryColors[category] || "#94A3B8";
+  return {
+    "--badge-color": color,
+    "--badge-bg": color + "18",
+    "--badge-border": color + "40",
+  };
+}
+
+export default function App() {
+  const [businesses, setBusinesses] = useState(SAMPLE_BUSINESSES);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [locationFilter, setLocationFilter] = useState("All");
+  const [selected, setSelected] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({
+    name: "", category: "", location: "", description: "",
+    contact: "", phone: "", offer: "", need: "", collab: ""
+  });
+
+  const filtered = useMemo(() => {
+    return businesses.filter(b => {
+      const q = search.toLowerCase();
+      const matchSearch = !q || b.name.toLowerCase().includes(q) ||
+        b.description.toLowerCase().includes(q) ||
+        b.offer.toLowerCase().includes(q) ||
+        b.collab.toLowerCase().includes(q) ||
+        b.category.toLowerCase().includes(q);
+      const matchCat = categoryFilter === "All" || b.category === categoryFilter;
+      const matchLoc = locationFilter === "All" || b.location === locationFilter;
+      return matchSearch && matchCat && matchLoc;
+    });
+  }, [businesses, search, categoryFilter, locationFilter]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!form.name || !form.category || !form.location) return;
+    setBusinesses(prev => [...prev, { ...form, id: Date.now() }]);
+    setForm({ name: "", category: "", location: "", description: "", contact: "", phone: "", offer: "", need: "", collab: "" });
+    setShowForm(false);
+  }
+
+  const accent = selected ? (categoryColors[selected.category] || "#C8F135") : "#C8F135";
+
+  return (
+    <>
+      <style>{styles}</style>
+      <div className="app">
+        <header className="header">
+          <div className="header-top">
+            <div className="logo">local<span>link</span></div>
+            <button className="add-btn" onClick={() => setShowForm(true)}>+ List Your Business</button>
+          </div>
+          <div className="search-bar">
+            <span className="search-icon">🔍</span>
+            <input
+              placeholder="Search businesses, services, or collaboration ideas..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="filters">
+            <select className="location-select" value={locationFilter} onChange={e => setLocationFilter(e.target.value)}>
+              {LOCATIONS.map(l => <option key={l}>{l}</option>)}
+            </select>
+            {CATEGORIES.map(c => (
+              <button
+                key={c}
+                className={`filter-chip ${categoryFilter === c ? "active" : ""}`}
+                onClick={() => setCategoryFilter(c)}
+              >{c}</button>
+            ))}
+          </div>
+        </header>
+
+        <main className="main">
+          <div className="results-count">
+            <span>{filtered.length}</span> business{filtered.length !== 1 ? "es" : ""} found
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="empty">
+              <div className="empty-icon">🏪</div>
+              <h3>No businesses found</h3>
+              <p>Try adjusting your search or filters</p>
+            </div>
+          ) : (
+            <div className="grid">
+              {filtered.map(b => (
+                <div
+                  key={b.id}
+                  className="card"
+                  style={{ "--accent": categoryColors[b.category] || "#C8F135" }}
+                  onClick={() => setSelected(b)}
+                >
+                  <div className="card-header">
+                    <div className="card-name">{b.name}</div>
+                    <span className="category-badge" style={getBadgeStyle(b.category)}>{b.category}</span>
+                  </div>
+                  <div className="location-tag">📍 {b.location}</div>
+                  <div className="card-desc">{b.description}</div>
+                  {b.collab && (
+                    <div className="card-collab">
+                      <strong>Open to collaborate on</strong>
+                      {b.collab}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </main>
+
+        {/* Business Detail Modal */}
+        {selected && (
+          <div className="overlay" onClick={() => setSelected(null)}>
+            <div className="modal" onClick={e => e.stopPropagation()}>
+              <button className="modal-close" onClick={() => setSelected(null)}>×</button>
+              <div className="modal-accent" style={{ background: accent }} />
+              <span className="category-badge" style={{ ...getBadgeStyle(selected.category), marginBottom: 12, display: "inline-block" }}>{selected.category}</span>
+              <div className="modal-name">{selected.name}</div>
+              <div className="modal-location">📍 {selected.location}</div>
+              <div className="modal-desc">{selected.description}</div>
+
+              <div className="info-grid">
+                {selected.offer && (
+                  <div className="info-box">
+                    <div className="info-label">What We Offer</div>
+                    <div className="info-value">{selected.offer}</div>
+                  </div>
+                )}
+                {selected.need && (
+                  <div className="info-box">
+                    <div className="info-label">Looking For</div>
+                    <div className="info-value">{selected.need}</div>
+                  </div>
+                )}
+                {selected.collab && (
+                  <div className="info-box" style={{ gridColumn: "1 / -1" }}>
+                    <div className="info-label">Open to Collaborate On</div>
+                    <div className="info-value">{selected.collab}</div>
+                  </div>
+                )}
+              </div>
+
+              <div className="contact-row">
+                {selected.contact && (
+                  <div className="contact-btn">✉ {selected.contact}</div>
+                )}
+                {selected.phone && (
+                  <div className="contact-btn">📞 {selected.phone}</div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add Business Modal */}
+        {showForm && (
+          <div className="overlay" onClick={() => setShowForm(false)}>
+            <div className="modal" onClick={e => e.stopPropagation()}>
+              <button className="modal-close" onClick={() => setShowForm(false)}>×</button>
+              <div className="form-title">List Your Business</div>
+              <form onSubmit={handleSubmit}>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Business Name *</label>
+                    <input className="form-input" required value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Your business name" />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Location *</label>
+                    <select className="form-select" required value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))}>
+                      <option value="">Select city</option>
+                      {LOCATIONS.filter(l => l !== "All").map(l => <option key={l}>{l}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Category *</label>
+                  <select className="form-select" required value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))}>
+                    <option value="">Select category</option>
+                    {CATEGORIES.filter(c => c !== "All").map(c => <option key={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">About Your Business</label>
+                  <textarea className="form-textarea" value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} placeholder="Tell other businesses what you do..." />
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Email</label>
+                    <input className="form-input" type="email" value={form.contact} onChange={e => setForm(p => ({ ...p, contact: e.target.value }))} placeholder="contact@yourbusiness.com" />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Phone</label>
+                    <input className="form-input" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} placeholder="07000 000 000" />
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">What You Offer</label>
+                  <input className="form-input" value={form.offer} onChange={e => setForm(p => ({ ...p, offer: e.target.value }))} placeholder="Products or services you can provide to others" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">What You're Looking For</label>
+                  <input className="form-input" value={form.need} onChange={e => setForm(p => ({ ...p, need: e.target.value }))} placeholder="Types of businesses you'd like to connect with" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Open to Collaborate On</label>
+                  <input className="form-input" value={form.collab} onChange={e => setForm(p => ({ ...p, collab: e.target.value }))} placeholder="e.g. joint promotions, subcontracting, referrals..." />
+                </div>
+                <button type="submit" className="submit-btn">Add My Business →</button>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+</script>
+
+</body>
+</html>
